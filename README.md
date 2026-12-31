@@ -66,8 +66,8 @@ erDiagram
 Requirements: Node.js 18+, pnpm and a PostgreSQL database.
 
 ```bash
-git clone https://github.com/CristopherB14/insitu-real-estate.git
-cd insitu-real-estate
+git clone https://github.com/CristopherB14/InSitu.git
+cd InSitu
 pnpm install
 
 # Backend
