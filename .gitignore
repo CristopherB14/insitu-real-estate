@@ -25,3 +25,5 @@ node_modules
 .env
 
 seed.js 
+# Build output (Render builds the web app on deploy)
+apps/web/dist/

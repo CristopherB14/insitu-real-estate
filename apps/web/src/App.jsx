@@ -5,6 +5,7 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Propiedades from "./pages/Propiedades";
 import Favoritos from "./pages/Favoritos";
+import DetallePropiedad from "./pages/DetallePropiedad";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import AdminPropiedades from "./pages/admin/AdminPropiedades";
 import NotAuthorized from "./pages/NotAuthorized";
@@ -18,6 +19,7 @@ function App() {
         {/* Páginas públicas */}
         <Route path="/" element={<Home />} />
         <Route path="/propiedades" element={<Propiedades />} />
+        <Route path="/propiedades/:id" element={<DetallePropiedad />} />
         <Route path="/favoritos" element={<Favoritos />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />

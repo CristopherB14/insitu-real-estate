@@ -1,22 +1,18 @@
 import { useEffect, useState } from "react";
 import TarjetaPropiedad from "../components/TarjetaPropiedad";
 import API from "../services/api";
+import LoadingState from "../components/LoadingState";
+import { useApiResource } from "../hooks/useApiResource";
 import "../styles/tarjeta.css";
 
 export default function Propiedades() {
-  const [items, setItems] = useState([]);
+  const { data, error, loading, slow } = useApiResource("/properties");
+  const items = data ?? [];
   const [favorites, setFavorites] = useState([]);
   const [filter, setFilter] = useState({ type: "", operation: "", city: "" });
 
   const user = JSON.parse(localStorage.getItem("user"));
   const userId = user?.id; // ✅ obtengo el id del usuario logueado
-
-  // Traer propiedades
-  useEffect(() => {
-    API.get("/properties")
-      .then(res => setItems(res.data))
-      .catch(console.error);
-  }, []);
 
   // Traer favoritos del usuario
   useEffect(() => {
@@ -84,6 +80,10 @@ export default function Propiedades() {
       </div>
 
       {/* Lista de propiedades */}
+      {(loading || error) && <LoadingState slow={slow} error={error} />}
+      {!loading && !error && filteredItems.length === 0 && (
+        <p className="state-box">No hay propiedades que coincidan con esos filtros.</p>
+      )}
       <div className="grid-propiedades">
         {filteredItems.map((p) => (
           <TarjetaPropiedad

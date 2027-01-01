@@ -1,51 +1,45 @@
-// import "../styles/tarjeta.css";
-
-// export default function TarjetaPropiedad({ p }) {
-//   if (!p) return null; // ✅ Evita el error si p viene undefined
-
-//   const image = p?.photos?.[0]?.path ?? "/placeholder.jpg";
-//   const title = p?.title ?? "Sin título";
-//   const desc = p?.description ?? "Sin descripción disponible";
-//   const price = p?.price ?? "-";
-//   const city = p?.city ?? "Ciudad desconocida";
-//   const country = p?.country ?? "País";
-
-//   return (
-//     <div className="card">
-//       <img src={image} alt={title} />
-//       <h3>{title}</h3>
-//       <p>{desc}</p>
-//       <p><strong>Precio:</strong> ${price}</p>
-//       <p><strong>Ubicación:</strong> {city}, {country}</p>
-//     </div>
-//   );
-// }
+import { Link } from "react-router-dom";
 import "../styles/tarjeta.css";
+import { coverImage, formatPrice, operationLabel, typeLabel } from "../lib/format";
 
 export default function TarjetaPropiedad({ propiedad, isFavorite, onToggleFavorite }) {
   if (!propiedad) return null;
 
-  const image = propiedad?.photos?.[0]?.path ?? "/placeholder.jpg";
-
   return (
-    <div className="card">
-  <img src={propiedad.image || "https://www.shutterstock.com/image-vector/default-ui-image-placeholder-wireframes-600w-1037719192.jpg"} alt={propiedad.title} />
-  
-  <button
-    className={`favorite-btn ${isFavorite ? "active" : ""}`}
-    onClick={onToggleFavorite}
-  >
-    ♥
-  </button>
+    <article className="card">
+      <Link to={`/propiedades/${propiedad.id}`} className="card-link">
+        <img src={coverImage(propiedad)} alt={propiedad.title} loading="lazy" />
+      </Link>
 
-  <div className="card-content">
-    <h3>{propiedad.title}</h3>
-    <p><strong>Ubicación:</strong> {propiedad.city}</p>
-    <p><strong>Tipo:</strong> {propiedad.type}</p>
-    <p className="precio">
-      {propiedad.operation === "SALE" ? "Venta" : "Alquiler"} – ${propiedad.price}
-    </p>
-  </div>
-</div>
+      <button
+        type="button"
+        className={`favorite-btn ${isFavorite ? "active" : ""}`}
+        onClick={onToggleFavorite}
+        aria-pressed={Boolean(isFavorite)}
+        aria-label={isFavorite ? "Quitar de favoritos" : "Agregar a favoritos"}
+      >
+        ♥
+      </button>
+
+      <div className="card-content">
+        <span className="card-badge">{operationLabel(propiedad.operation)}</span>
+        <h3>
+          <Link to={`/propiedades/${propiedad.id}`}>{propiedad.title}</Link>
+        </h3>
+        <p>
+          {typeLabel(propiedad.type)} · {propiedad.city}
+        </p>
+        <p className="card-meta">
+          {[
+            propiedad.m2_total && `${propiedad.m2_total} m²`,
+            propiedad.bedrooms && `${propiedad.bedrooms} dorm.`,
+            propiedad.bathrooms && `${propiedad.bathrooms} baños`,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        </p>
+        <p className="precio">{formatPrice(propiedad.price, propiedad.operation)}</p>
+      </div>
+    </article>
   );
 }
