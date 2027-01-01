@@ -2,13 +2,14 @@
 <p align="center"><b>Real-estate listings for agencies.</b><br/>A full-stack platform where agencies publish properties, agents track sales and buyers save favorites.</p>
 
 <p align="center">
-  <a href="https://insitu-homepage.onrender.com"><img src="https://img.shields.io/badge/live%20demo-open-F472B6?style=for-the-badge" alt="Live demo" /></a>
   <img src="https://img.shields.io/badge/React-Vite-61DAFB?style=for-the-badge" alt="React with Vite" />
   <img src="https://img.shields.io/badge/Express-5-111827?style=for-the-badge" alt="Express 5" />
   <img src="https://img.shields.io/badge/Prisma-PostgreSQL-2D3748?style=for-the-badge" alt="Prisma and PostgreSQL" />
 </p>
 
-> The demo runs on a free plan, so the first load can take up to a minute while the server wakes up.
+<p align="center">
+  <img src="docs/images/home.png" alt="InSitu home page" width="85%" />
+</p>
 
 ## What it does
 
@@ -33,7 +34,6 @@ flowchart LR
 | Frontend | React 18, React Router, Axios, Tailwind CSS, Vite |
 | Backend | Node.js, Express 5, TypeScript, bcrypt password hashing |
 | Data | PostgreSQL with Prisma ORM and migrations |
-| Hosting | Render (static site and web service) |
 
 ## Data model
 
