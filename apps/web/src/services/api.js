@@ -5,13 +5,24 @@ const API = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
 });
 
-// ✅ Agregar automáticamente el id del usuario en los headers
+// Send the session token on every request; the server checks it and the user's role.
 API.interceptors.request.use((config) => {
   const user = getUserSession();
-  if (user?.id) {
-    config.headers["x-user-id"] = user.id;
+  if (user?.token) {
+    config.headers.Authorization = `Bearer ${user.token}`;
   }
   return config;
 });
+
+// An expired or invalid session logs the user out instead of failing silently.
+API.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401 && getUserSession()) {
+      localStorage.removeItem("user");
+    }
+    return Promise.reject(error);
+  }
+);
 
 export default API;

@@ -20,6 +20,7 @@
 - **Sales tracking**: agents record each sale with its client, price and date.
 - **Admin panel** to manage users and roles, properties and sales.
 - **Roles**: `ADMIN`, `AGENT` and `USER`.
+- **Token-based auth**: login returns a signed JWT; the server checks it and the user's role on every protected route.
 
 ## Architecture
 
@@ -32,7 +33,7 @@ flowchart LR
 | Part | Stack |
 | --- | --- |
 | Frontend | React 18, React Router, Axios, Tailwind CSS, Vite |
-| Backend | Node.js, Express 5, TypeScript, bcrypt password hashing |
+| Backend | Node.js, Express 5, TypeScript, JWT auth with role checks, bcrypt password hashing |
 | Data | PostgreSQL with Prisma ORM and migrations |
 
 ## Data model
@@ -52,14 +53,14 @@ erDiagram
 
 ## API overview
 
-| Resource | Endpoints |
-| --- | --- |
-| Auth | `POST /register`, `POST /login` |
-| Properties | list, detail, create, update, delete |
-| Agencies | list, detail, create, update, delete |
-| Favorites | list, add, remove |
-| Clients and sales | list, create, delete |
-| Admin | users and roles, properties, sales |
+| Resource | Endpoints | Access |
+| --- | --- | --- |
+| Auth | `POST /auth/register`, `POST /auth/login` | Public |
+| Properties | list, detail, create, update, delete | Reads public, writes `ADMIN` |
+| Agencies | list, detail, create, update, delete | Reads public, writes `ADMIN` |
+| Favorites | list, add, remove | Signed-in user, always their own |
+| Users, clients and sales | list, create, delete | `ADMIN` |
+| Admin | users and roles, properties, sales | `ADMIN` |
 
 ## Run it locally
 
@@ -73,6 +74,7 @@ pnpm install
 # Backend
 cd apps/server
 echo 'DATABASE_URL="postgresql://user:password@localhost:5432/insitu"' > .env
+echo "JWT_SECRET=$(openssl rand -hex 32)" >> .env   # at least 32 characters
 npx prisma migrate dev
 pnpm dev            # http://localhost:5127
 
@@ -84,7 +86,7 @@ pnpm dev
 
 ## Next steps
 
-- Token-based authentication (JWT) to protect agent and admin routes on the server.
+- Agent-level permissions, so agents manage only their own listings and sales.
 - Search filters by price, area and location.
 - Image uploads to cloud storage.
 

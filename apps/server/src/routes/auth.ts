@@ -1,6 +1,7 @@
 import { Router, Request, Response } from "express";
 import { prisma } from "../prisma"; 
 import bcrypt from "bcryptjs";
+import { signToken } from "../middleware/auth";
 
 const router = Router();
 
@@ -44,8 +45,8 @@ router.post("/login", async (req: Request, res: Response) => {
     const passwordMatch = await bcrypt.compare(password, user.password);
     if (!passwordMatch) return res.status(401).json({ message: "Contraseña incorrecta" });
 
-    // Para esta primera versión sin JWT, devolvemos info básica
-    res.json({ id: user.id, name: user.name, email: user.email, role: user.role });
+    const token = signToken({ id: user.id, role: user.role });
+    res.json({ id: user.id, name: user.name, email: user.email, role: user.role, token });
   } catch (err) {
     console.error(err);
     res.status(500).json({ message: "Error del servidor" });

@@ -6,6 +6,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = require("express");
 const prisma_1 = require("../prisma");
 const bcryptjs_1 = __importDefault(require("bcryptjs"));
+const auth_1 = require("../middleware/auth");
 const router = (0, express_1.Router)();
 // Registro de usuario
 router.post("/register", async (req, res) => {
@@ -41,8 +42,8 @@ router.post("/login", async (req, res) => {
         const passwordMatch = await bcryptjs_1.default.compare(password, user.password);
         if (!passwordMatch)
             return res.status(401).json({ message: "Contraseña incorrecta" });
-        // Para esta primera versión sin JWT, devolvemos info básica
-        res.json({ id: user.id, name: user.name, email: user.email, role: user.role });
+        const token = (0, auth_1.signToken)({ id: user.id, role: user.role });
+        res.json({ id: user.id, name: user.name, email: user.email, role: user.role, token });
     }
     catch (err) {
         console.error(err);

@@ -9,6 +9,7 @@ import ventasRouter from "./routes/ventas";
 import inmobiliariasRoutes from "./routes/inmobiliarias";
 import clientsRouter from "./routes/clients";
 import dotenv from "dotenv";
+import { protectWrites, requireAuth, requireRole } from "./middleware/auth";
 
 dotenv.config();
 
@@ -27,14 +28,14 @@ app.get("/", (req, res) => {
   res.json({ message: "API funcionando ✅" });
 });
 
-app.use("/ventas", ventasRouter);
-app.use("/favorites", favoritesRouter);
-app.use("/properties", propertiesRouter);
+app.use("/ventas", requireAuth, requireRole("ADMIN"), ventasRouter);
+app.use("/favorites", requireAuth, favoritesRouter);
+app.use("/properties", protectWrites("ADMIN"), propertiesRouter);
 app.use("/auth", authRoutes);
-app.use("/admin", adminRoutes);
-app.use("/users", usersRouter);
-app.use("/inmobiliarias", inmobiliariasRoutes);
-app.use("/clients", clientsRouter);
+app.use("/admin", requireAuth, requireRole("ADMIN"), adminRoutes);
+app.use("/users", requireAuth, requireRole("ADMIN"), usersRouter);
+app.use("/inmobiliarias", protectWrites("ADMIN"), inmobiliariasRoutes);
+app.use("/clients", requireAuth, requireRole("ADMIN"), clientsRouter);
 
 // Iniciar servidor
 const PORT = process.env.PORT || 5127;
