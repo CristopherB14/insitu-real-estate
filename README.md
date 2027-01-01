@@ -62,6 +62,27 @@ erDiagram
 | Users, clients and sales | list, create, delete | `ADMIN` |
 | Admin | users and roles, properties, sales | `ADMIN` |
 
+## Project structure
+
+```
+apps/
+├── web/                    React single-page app (Vite)
+│   ├── src/pages/          Screens: home, listings, property detail, favorites, login, admin
+│   ├── src/components/     Navbar, property card, loading state, route guard
+│   ├── src/services/       Axios client (adds the session token) and API calls
+│   ├── src/context/        Auth context that keeps the signed-in user
+│   ├── src/hooks/          useAuth and useApiResource (retries while the API wakes up)
+│   └── src/lib/            Formatting for prices, property types and images
+└── server/                 REST API (Express 5 + TypeScript)
+    ├── src/routes/         One router per resource: auth, properties, favorites, sales...
+    ├── src/middleware/     JWT sign/verify and role checks
+    ├── src/controllers/    Admin and user handlers
+    ├── prisma/             Schema, migrations and demo seed data
+    └── dist/               Compiled output that Render runs
+docs/images/                Screenshots used in this README
+.github/workflows/          Daily keep-alive check for the demo
+```
+
 ## Run it locally
 
 Requirements: Node.js 18+, pnpm and a PostgreSQL database.
@@ -110,6 +131,15 @@ period can take up to a minute. The web app says so while it waits and retries o
 - Agent-level permissions, so agents manage only their own listings and sales.
 - Search filters by price, area and location.
 - Image uploads to cloud storage.
+
+## Contributing
+
+Issues and pull requests are welcome. If something breaks or you have an idea, open an issue and
+tell me what you were trying to do; I read every one.
+
+## License
+
+[MIT](LICENSE)
 
 ---
 
