@@ -76,7 +76,7 @@ cd apps/server
 echo 'DATABASE_URL="postgresql://user:password@localhost:5432/insitu"' > .env
 echo "JWT_SECRET=$(openssl rand -hex 32)" >> .env   # at least 32 characters
 npx prisma migrate dev
-psql "$DATABASE_URL" -f prisma/seed.sql   # optional demo data
+psql "$DATABASE_URL" -f prisma/seed.sql   # optional demo data (public schema locally)
 pnpm dev            # http://localhost:5127
 
 # Frontend (in another terminal)
@@ -91,7 +91,7 @@ pnpm dev
 | --- | --- | --- |
 | Web app | Render static site | Built from `apps/web` on every push to `main` |
 | API | Render web service | Runs the compiled `apps/server/dist` |
-| Database | Supabase Postgres | Tables have RLS on with no policies, so only the API (through Prisma) can reach them |
+| Database | Supabase Postgres, own `insitu` schema | Prisma connects with `?schema=insitu`. The schema is not exposed to Supabase's public API and every table has RLS on with no policies |
 | Keep-alive | GitHub Actions | A daily call to `GET /health` keeps the free database from pausing |
 
 The API runs on a free instance that sleeps when idle, so the first request after a quiet
