@@ -67,8 +67,8 @@ erDiagram
 Requirements: Node.js 18+, pnpm and a PostgreSQL database.
 
 ```bash
-git clone https://github.com/CristopherB14/InSitu.git
-cd InSitu
+git clone https://github.com/CristopherB14/insitu-real-estate.git
+cd insitu-real-estate
 pnpm install
 
 # Backend
@@ -76,6 +76,7 @@ cd apps/server
 echo 'DATABASE_URL="postgresql://user:password@localhost:5432/insitu"' > .env
 echo "JWT_SECRET=$(openssl rand -hex 32)" >> .env   # at least 32 characters
 npx prisma migrate dev
+psql "$DATABASE_URL" -f prisma/seed.sql   # optional demo data
 pnpm dev            # http://localhost:5127
 
 # Frontend (in another terminal)
@@ -83,6 +84,26 @@ cd apps/web
 echo 'VITE_API_URL=http://localhost:5127' > .env.local
 pnpm dev
 ```
+
+## How it runs in production
+
+| Piece | Where | Notes |
+| --- | --- | --- |
+| Web app | Render static site | Built from `apps/web` on every push to `main` |
+| API | Render web service | Runs the compiled `apps/server/dist` |
+| Database | Supabase Postgres | Tables have RLS on with no policies, so only the API (through Prisma) can reach them |
+| Keep-alive | GitHub Actions | A daily call to `GET /health` keeps the free database from pausing |
+
+The API runs on a free instance that sleeps when idle, so the first request after a quiet
+period can take up to a minute. The web app says so while it waits and retries on its own.
+
+## Security notes
+
+- Password hashes never leave the database: the Prisma client omits them unless a query asks
+  for them explicitly (only login does).
+- Login answers the same way for an unknown email and a wrong password.
+- Admin-created users get hashed passwords; property writes accept only known fields.
+- Public endpoints return published properties and agent names, never emails or roles.
 
 ## Next steps
 
