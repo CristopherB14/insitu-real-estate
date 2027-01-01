@@ -1,6 +1,7 @@
 // src/routes/users.ts
 import { Router, Request, Response } from "express";
 import { prisma } from "../prisma";
+import bcrypt from "bcryptjs";
 
 const router = Router();
 
@@ -36,7 +37,7 @@ router.post("/", async (req: Request, res: Response) => {
     const newUser = await prisma.user.create({
       data: {
         email,
-        password,
+        password: await bcrypt.hash(password, 10),
         role: role || "USER",
         name: name || email, // si no envías nombre, usamos email
         inmobiliariaId: inmobiliariaId || null,
@@ -46,7 +47,7 @@ router.post("/", async (req: Request, res: Response) => {
     res.status(201).json(newUser);
   } catch (err: any) {
     console.error("❌ Error al crear usuario:", err.message);
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: "Error al crear usuario" });
   }
 });
 

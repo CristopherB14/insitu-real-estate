@@ -9,7 +9,7 @@ const router = Router();
 router.get("/", async (req: AuthRequest, res: Response) => {
   const favorites = await prisma.favorite.findMany({
     where: { userId: req.user!.id },
-    include: { property: true },
+    include: { property: { include: { photos: { orderBy: { sort: "asc" } } } } },
   });
   res.json(favorites);
 });

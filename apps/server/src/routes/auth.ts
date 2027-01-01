@@ -39,11 +39,10 @@ router.post("/login", async (req: Request, res: Response) => {
   if (!email || !password) return res.status(400).json({ message: "Email y contraseña requeridos" });
 
   try {
-    const user = await prisma.user.findUnique({ where: { email } });
-    if (!user) return res.status(404).json({ message: "Usuario no encontrado" });
-
-    const passwordMatch = await bcrypt.compare(password, user.password);
-    if (!passwordMatch) return res.status(401).json({ message: "Contraseña incorrecta" });
+    const user = await prisma.user.findUnique({ where: { email }, omit: { password: false } });
+    // Same answer for an unknown email and a wrong password, so accounts cannot be enumerated.
+    const passwordMatch = user ? await bcrypt.compare(password, user.password) : false;
+    if (!user || !passwordMatch) return res.status(401).json({ message: "Email o contraseña incorrectos" });
 
     const token = signToken({ id: user.id, role: user.role });
     res.json({ id: user.id, name: user.name, email: user.email, role: user.role, token });

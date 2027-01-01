@@ -15,18 +15,31 @@ const inmobiliarias_1 = __importDefault(require("./routes/inmobiliarias"));
 const clients_1 = __importDefault(require("./routes/clients"));
 const dotenv_1 = __importDefault(require("dotenv"));
 const auth_2 = require("./middleware/auth");
+const prisma_1 = require("./prisma");
 dotenv_1.default.config();
 const app = (0, express_1.default)();
 // CORS y parseo de JSON
+// Auth travels in the Authorization header, not cookies, so credentials are not needed.
+// CORS_ORIGIN can narrow the allowed origin in production.
 app.use((0, cors_1.default)({
-    origin: "*", // o "*" para permitir todos
+    origin: process.env.CORS_ORIGIN || "*",
     methods: ["GET", "POST", "PUT", "DELETE"],
-    credentials: true,
 }));
 app.use(express_1.default.json()); // ⚠️ Esto es fundamental para req.body
 // Rutas
 app.get("/", (req, res) => {
     res.json({ message: "API funcionando ✅" });
+});
+// Health check that also touches the database. A scheduled GitHub Action calls it so the
+// free Postgres instance is never paused for inactivity.
+app.get("/health", async (req, res) => {
+    try {
+        await prisma_1.prisma.$queryRaw `SELECT 1`;
+        res.json({ status: "ok", database: "up" });
+    }
+    catch {
+        res.status(503).json({ status: "degraded", database: "down" });
+    }
 });
 app.use("/ventas", auth_2.requireAuth, (0, auth_2.requireRole)("ADMIN"), ventas_1.default);
 app.use("/favorites", auth_2.requireAuth, favoritos_1.default);

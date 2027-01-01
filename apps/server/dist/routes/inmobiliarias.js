@@ -9,9 +9,10 @@ const router = (0, express_1.Router)();
 router.get("/", async (req, res) => {
     try {
         const inmobiliarias = await prisma_1.prisma.inmobiliaria.findMany({
+            // Public endpoint: published properties and agent names only, never emails or roles.
             include: {
-                properties: true,
-                users: true,
+                properties: { where: { status: "PUBLISHED" } },
+                users: { select: { id: true, name: true } },
             },
             orderBy: { createdAt: "desc" },
         });
@@ -30,7 +31,10 @@ router.get("/:id", async (req, res) => {
     try {
         const inmobiliaria = await prisma_1.prisma.inmobiliaria.findUnique({
             where: { id },
-            include: { properties: true, users: true },
+            include: {
+                properties: { where: { status: "PUBLISHED" } },
+                users: { select: { id: true, name: true } },
+            },
         });
         if (!inmobiliaria) {
             return res.status(404).json({ error: "Inmobiliaria no encontrada" });

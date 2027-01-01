@@ -10,22 +10,35 @@ import inmobiliariasRoutes from "./routes/inmobiliarias";
 import clientsRouter from "./routes/clients";
 import dotenv from "dotenv";
 import { protectWrites, requireAuth, requireRole } from "./middleware/auth";
+import { prisma } from "./prisma";
 
 dotenv.config();
 
 const app = express();
 
 // CORS y parseo de JSON
+// Auth travels in the Authorization header, not cookies, so credentials are not needed.
+// CORS_ORIGIN can narrow the allowed origin in production.
 app.use(cors({
-  origin: "*", // o "*" para permitir todos
+  origin: process.env.CORS_ORIGIN || "*",
   methods: ["GET", "POST", "PUT", "DELETE"],
-  credentials: true,
 }));
 app.use(express.json()); // ⚠️ Esto es fundamental para req.body
 
 // Rutas
 app.get("/", (req, res) => {
   res.json({ message: "API funcionando ✅" });
+});
+
+// Health check that also touches the database. A scheduled GitHub Action calls it so the
+// free Postgres instance is never paused for inactivity.
+app.get("/health", async (req, res) => {
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    res.json({ status: "ok", database: "up" });
+  } catch {
+    res.status(503).json({ status: "degraded", database: "down" });
+  }
 });
 
 app.use("/ventas", requireAuth, requireRole("ADMIN"), ventasRouter);

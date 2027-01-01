@@ -9,9 +9,10 @@ const router = Router();
 router.get("/", async (req: Request, res: Response) => {
   try {
     const inmobiliarias = await prisma.inmobiliaria.findMany({
+      // Public endpoint: published properties and agent names only, never emails or roles.
       include: {
-        properties: true,
-        users: true,
+        properties: { where: { status: "PUBLISHED" } },
+        users: { select: { id: true, name: true } },
       },
       orderBy: { createdAt: "desc" },
     });
@@ -31,7 +32,10 @@ router.get("/:id", async (req: Request, res: Response) => {
   try {
     const inmobiliaria = await prisma.inmobiliaria.findUnique({
       where: { id },
-      include: { properties: true, users: true },
+      include: {
+        properties: { where: { status: "PUBLISHED" } },
+        users: { select: { id: true, name: true } },
+      },
     });
 
     if (!inmobiliaria) {

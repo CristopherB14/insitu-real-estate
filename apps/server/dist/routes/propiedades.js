@@ -3,15 +3,43 @@ Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = require("express");
 const prisma_1 = require("../prisma");
 const router = (0, express_1.Router)();
+const STATUSES = ["DRAFT", "PUBLISHED", "ARCHIVED"];
+const toStatus = (value) => STATUSES.includes(value) ? value : undefined;
+const toInt = (value) => value === undefined || value === null || value === "" ? null : Number(value);
+/** Fields an admin may set on a property. Anything else in the body is ignored. */
+function propertyFields(body) {
+    const fields = {};
+    for (const key of ["title", "description", "type", "operation", "address", "city", "country", "amenities", "inmobiliariaId", "agentId"]) {
+        if (body[key] !== undefined)
+            fields[key] = body[key];
+    }
+    if (body.price !== undefined)
+        fields.price = Number(body.price);
+    for (const key of ["m2_total", "m2_covered", "bedrooms", "bathrooms"]) {
+        if (body[key] !== undefined)
+            fields[key] = toInt(body[key]);
+    }
+    const status = toStatus(body.status);
+    if (status) {
+        fields.status = status;
+        if (status === "PUBLISHED")
+            fields.publishedAt = new Date();
+    }
+    return fields;
+}
 /**
  * 📄 Obtener todas las propiedades
  */
 router.get("/", async (req, res) => {
     try {
+        // Public listing: only published properties, newest first, with their photos.
         const propiedades = await prisma_1.prisma.property.findMany({
+            where: { status: "PUBLISHED" },
+            orderBy: { publishedAt: "desc" },
             include: {
-                agent: true,
+                agent: { select: { id: true, name: true, email: true } },
                 inmobiliaria: true,
+                photos: { orderBy: { sort: "asc" } },
             },
         });
         res.json(propiedades);
@@ -29,7 +57,11 @@ router.get("/:id", async (req, res) => {
     try {
         const propiedad = await prisma_1.prisma.property.findUnique({
             where: { id },
-            include: { agent: true, inmobiliaria: true },
+            include: {
+                agent: { select: { id: true, name: true, email: true } },
+                inmobiliaria: true,
+                photos: { orderBy: { sort: "asc" } },
+            },
         });
         if (!propiedad)
             return res.status(404).json({ error: "Propiedad no encontrada" });
@@ -45,33 +77,14 @@ router.get("/:id", async (req, res) => {
  */
 router.post("/", async (req, res) => {
     try {
-        console.log("📥 Datos recibidos:", req.body);
-        const { title, description, price, type, operation, address, city, country, m2_total, m2_covered, bedrooms, bathrooms, amenities, inmobiliariaId, agentId, } = req.body;
         const newProperty = await prisma_1.prisma.property.create({
-            data: {
-                title,
-                description,
-                price: Number(price),
-                type,
-                operation,
-                address,
-                city,
-                country,
-                m2_total: m2_total ? Number(m2_total) : null,
-                m2_covered: m2_covered ? Number(m2_covered) : null,
-                bedrooms: bedrooms ? Number(bedrooms) : null,
-                bathrooms: bathrooms ? Number(bathrooms) : null,
-                amenities,
-                inmobiliariaId,
-                agentId,
-            },
+            data: propertyFields(req.body),
         });
-        console.log("✅ Propiedad creada:", newProperty);
         res.status(201).json(newProperty);
     }
     catch (error) {
         console.error("❌ Error al crear propiedad:", error.message);
-        res.status(500).json({ error: error.message });
+        res.status(400).json({ error: "No se pudo crear la propiedad. Revisá los datos." });
     }
 });
 /**
@@ -82,7 +95,7 @@ router.put("/:id", async (req, res) => {
     try {
         const updated = await prisma_1.prisma.property.update({
             where: { id },
-            data: req.body,
+            data: propertyFields(req.body),
         });
         res.json(updated);
     }
@@ -97,7 +110,12 @@ router.put("/:id", async (req, res) => {
 router.delete("/:id", async (req, res) => {
     const { id } = req.params;
     try {
-        await prisma_1.prisma.property.delete({ where: { id } });
+        // Photos and favorites belong to the property; a sold property keeps its sale record.
+        await prisma_1.prisma.$transaction([
+            prisma_1.prisma.propertyPhoto.deleteMany({ where: { propertyId: id } }),
+            prisma_1.prisma.favorite.deleteMany({ where: { propertyId: id } }),
+            prisma_1.prisma.property.delete({ where: { id } }),
+        ]);
         res.json({ message: "Propiedad eliminada correctamente" });
     }
     catch (error) {

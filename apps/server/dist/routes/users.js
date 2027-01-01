@@ -1,8 +1,12 @@
 "use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
 Object.defineProperty(exports, "__esModule", { value: true });
 // src/routes/users.ts
 const express_1 = require("express");
 const prisma_1 = require("../prisma");
+const bcryptjs_1 = __importDefault(require("bcryptjs"));
 const router = (0, express_1.Router)();
 /**
  * 📋 Obtener todos los usuarios
@@ -33,7 +37,7 @@ router.post("/", async (req, res) => {
         const newUser = await prisma_1.prisma.user.create({
             data: {
                 email,
-                password,
+                password: await bcryptjs_1.default.hash(password, 10),
                 role: role || "USER",
                 name: name || email, // si no envías nombre, usamos email
                 inmobiliariaId: inmobiliariaId || null,
@@ -43,7 +47,7 @@ router.post("/", async (req, res) => {
     }
     catch (err) {
         console.error("❌ Error al crear usuario:", err.message);
-        res.status(500).json({ error: err.message });
+        res.status(500).json({ error: "Error al crear usuario" });
     }
 });
 /**
